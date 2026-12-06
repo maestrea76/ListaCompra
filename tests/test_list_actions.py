@@ -151,6 +151,24 @@ def _pending(snap: dict, store_id: str, product_id: str) -> list[dict]:
     ]
 
 
+def test_producto_desconocido_usa_la_categoria_otros():
+    snap = _snap({})
+    result = _run(_store(snap).async_add_named_item("zzzz-no-existe"))
+    assert result["ok"] is True
+    assert result["matched"] is False
+    assert result["store_id"] == "inbox"
+    assert snap["customProducts"][0]["categoryId"] == "otr-otros"
+    assert snap["customProducts"][0]["name"] == "Zzzz-no-existe"
+
+
+def test_la_subsecuencia_no_reutiliza_un_producto():
+    """'lch' está en orden dentro de 'Leche' y no es ese producto."""
+    snap = _snap({})
+    encontrado = _run(_store(snap).async_find_products("lch"))
+    assert encontrado["reuse"] is None
+    assert encontrado["products"] == []
+
+
 def test_tomate_fresco_reutiliza_el_que_ya_tiene_icono():
     snap = _snap({})
     snap["customProducts"] = [{

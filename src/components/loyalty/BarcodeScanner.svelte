@@ -139,20 +139,23 @@
     await start();
   }
 
-  /** Prepara el motor de lectura y devuelve la función que analiza un fotograma. */
-  async function setupEngine(): Promise<() => Promise<Hit[]>> {
-    if (hasNative) {
-      engine = 'nativo';
+  /** El nativo solo vale si existe y declara todos los formatos que leemos.
+   *  Si falta la API, o getSupportedFormats no los trae, se usa el WASM. */
+  async function nativeCoversFormats(): Promise<boolean> {
+    if (!hasNative) return false;
+    try {
       // @ts-expect-error — BarcodeDetector no está en los tipos del DOM.
-      const det = new window.BarcodeDetector({ formats: NATIVE_LIST });
-      return async () => {
-        const codes = await det.detect(videoEl!);
-        return codes
-          .filter((c: any) => c?.rawValue)
-          .map((c: any) => ({ value: String(c.rawValue), format: NATIVE_FMT[c.format] ?? 'code128' }));
-      };
+      const Detector = window.BarcodeDetector;
+      if (typeof Detector.getSupportedFormats !== 'function') return true;
+      const supported: string[] = await Detector.getSupportedFormats();
+      const have = new Set(supported);
+      return NATIVE_LIST.every((fmt) => have.has(fmt));
+    } catch {
+      return false;
     }
+  }
 
+  async function setupWasm(): Promise<() => Promise<Hit[]>> {
     engine = 'WASM';
     const [zx, wasm] = await Promise.all([
       import('zxing-wasm/reader'),
@@ -195,6 +198,26 @@
         .filter((r: any) => r?.text)
         .map((r: any) => ({ value: String(r.text), format: ZXING_FMT[r.format] ?? 'code128' }));
     };
+  }
+
+  /** Nativo si cubre los formatos. Si el constructor falla, WASM: no se para el escáner. */
+  async function setupEngine(): Promise<() => Promise<Hit[]>> {
+    if (await nativeCoversFormats()) {
+      try {
+        engine = 'nativo';
+        // @ts-expect-error — BarcodeDetector no está en los tipos del DOM.
+        const det = new window.BarcodeDetector({ formats: NATIVE_LIST });
+        return async () => {
+          const codes = await det.detect(videoEl!);
+          return codes
+            .filter((c: any) => c?.rawValue)
+            .map((c: any) => ({ value: String(c.rawValue), format: NATIVE_FMT[c.format] ?? 'code128' }));
+        };
+      } catch (e) {
+        detectError = String((e as Error)?.message ?? e).slice(0, 200);
+      }
+    }
+    return setupWasm();
   }
 
   async function start() {

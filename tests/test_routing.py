@@ -345,3 +345,65 @@ def test_catalogo_exportado_tiene_todos_los_idiomas():
         names = {store["name"] for store in cat["locales"][loc]["stores"]}
         assert "Amazon" in names, f"{loc} sin Amazon"
         assert "IKEA" in names or "Ikea" in names, f"{loc} sin IKEA"
+
+
+def _super():
+    return {
+        "categories": [{"id": "sup-lacteos", "typeId": "supermercado"}],
+        "products": [{"id": "leche", "name": "Leche", "categoryId": "sup-lacteos"}],
+        "stores": [
+            {"id": "eroski", "name": "Eroski", "typeId": "supermercado"},
+            {"id": "farmacia", "name": "Farmacia", "typeId": "farmacia"},
+        ],
+    }
+
+
+def test_la_tienda_por_defecto_tiene_que_ser_del_tipo():
+    """Un default guardado de otro tipo no se usa: se cae a la única del tipo."""
+    cat = _super()
+    snap = {"defaultStores": {"supermercado": "farmacia"}, "customStores": [], "customProducts": []}
+    res = routing.resolve("leche", snap, cat)
+    assert res["store_id"] == "eroski"
+
+
+def test_producto_exclusivo_apagado_no_va_a_otra_tienda():
+    cat = _super()
+    cat["products"] = [{
+        "id": "hacendado", "name": "Leche Hacendado", "categoryId": "sup-lacteos",
+        "storeId": "mercadona",
+    }]
+    cat["stores"] = [
+        {"id": "mercadona", "name": "Mercadona", "typeId": "supermercado", "enabled": False},
+        {"id": "eroski", "name": "Eroski", "typeId": "supermercado"},
+    ]
+    res = routing.resolve("leche hacendado", {}, cat)
+    assert res["product"]["id"] == "hacendado"
+    assert res["store_id"] is None
+
+
+def test_la_subsecuencia_no_elige_producto():
+    """'mlk' aparece en orden dentro de 'Milk' y no es ese producto."""
+    cat = {
+        "categories": [{"id": "sup-lacteos", "typeId": "supermercado"}],
+        "products": [{"id": "milk", "name": "Milk", "categoryId": "sup-lacteos"}],
+        "stores": [{"id": "tesco", "name": "Tesco", "typeId": "supermercado"}],
+    }
+    debil = routing.resolve("mlk", {}, cat)
+    assert debil["product"] is None
+    assert debil["store_id"] is None
+    fuerte = routing.resolve("milk", {}, cat)
+    assert fuerte["product"]["id"] == "milk"
+    assert fuerte["store_id"] == "tesco"
+
+
+def test_off_prefiere_el_nombre_del_locale():
+    producto = {
+        "product_name": "Leche",
+        "product_name_es": "Leche entera",
+        "product_name_en": "Whole milk",
+    }
+    assert routing.off_product_name(producto, "en") == "Whole milk"
+    assert routing.off_product_name(producto, "us") == "Whole milk"
+    assert routing.off_product_name(producto, "es") == "Leche entera"
+    # Sin nombre en francés, queda el genérico, no el español.
+    assert routing.off_product_name(producto, "fr") == "Leche"

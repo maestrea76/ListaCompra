@@ -49,10 +49,15 @@
 
   const UNITS: Unit[] = ['unidad', 'kg', 'g', 'l', 'ml', 'paquete', 'docena', 'caja'];
 
-  // Comparador alfabético en español que deja "Otros" siempre al final.
-  const byName = (a: { name: string }, b: { name: string }) => {
-    const aOtros = /^otros$/i.test(a.name.trim());
-    const bOtros = /^otros$/i.test(b.name.trim());
+  // La categoría comodín se llama Other/Autres/… según el idioma. El id
+  // acaba en "-otros" en todos; el nombre español "Otros" no sirve para
+  // reconocerla. La tienda semilla española sigue llamándose "Otros".
+  const isCatchAll = (x: { id?: string; name?: string } | undefined) =>
+    !!x && (x.id === 'otros' || !!x.id?.endsWith('-otros') || /^otros$/i.test((x.name ?? '').trim()));
+
+  const byName = (a: { id?: string; name: string }, b: { id?: string; name: string }) => {
+    const aOtros = isCatchAll(a);
+    const bOtros = isCatchAll(b);
     if (aOtros !== bOtros) return aOtros ? 1 : -1;
     return a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
   };
@@ -140,9 +145,12 @@
           return pa.localeCompare(pb, 'es', { sensitivity: 'base' });
         }),
       }))
-      .sort((a, b) =>
-        (a.category?.name ?? '~').localeCompare(b.category?.name ?? '~', 'es', { sensitivity: 'base' }),
-      );
+      .sort((a, b) => {
+        const aOtros = isCatchAll(a.category);
+        const bOtros = isCatchAll(b.category);
+        if (aOtros !== bOtros) return aOtros ? 1 : -1;
+        return (a.category?.name ?? '~').localeCompare(b.category?.name ?? '~', 'es', { sensitivity: 'base' });
+      });
   });
 
   function addProduct(productId: string) {

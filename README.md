@@ -69,6 +69,8 @@ across several shops. Tu Compra is built around the way people really shop:
   Home Assistant language and country:
   - 🇪🇸 **Spain** — Eroski, Mercadona, Lidl, Día, Carrefour, Alcampo, BM…
   - 🇬🇧 **United Kingdom** — Tesco, Sainsbury's, Asda, Morrisons, Waitrose, Boots…
+  - 🇦🇺 **Australia** — Woolworths, Coles, Aldi, IGA, Bunnings, Chemist Warehouse.
+    English is not enough: it loads only when the Home Assistant country is **AU**.
   - 🇺🇸 **United States** — Walmart, Costco, Target, Kroger, Safeway, Trader Joe's…
   - 🇫🇷 **France** — Carrefour, Leclerc, Auchan, Intermarché, Monoprix…
   - 🇩🇪 **Germany** — Aldi, Lidl, Rewe, Edeka, Kaufland, dm…
@@ -535,6 +537,8 @@ del resto de España (jamón ibérico, fabes, turrón de Jijona…).
 - 🌍 **Multi-cultura**: tiendas y productos según el idioma/país de HA
   (Eroski/Mercadona, Tesco, Walmart, Carrefour, Aldi, Pão de Açúcar…), con
   secciones traducidas y una **bandera** junto al selector de tema.
+  Australia comparte el inglés con Reino Unido y solo entra con idioma inglés
+  y país **AU** (Woolworths, Coles, Aldi, IGA, Bunnings, Chemist Warehouse).
 - 🏪 **Editor visual de tiendas**: crear, editar, ocultar, borrar y foto propia.
 - 🔍 **Búsqueda difusa**: sin acentos y tolerante a erratas. Si no existe,
   **Enter** crea el producto.

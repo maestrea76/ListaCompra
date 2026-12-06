@@ -70,7 +70,12 @@ def resolve_locale(language: str | None, country: str | None) -> str:
     if lang == "tr":
         return "tr"
     if lang == "en":
-        return "us" if cc == "US" else "en"
+        if cc == "US":
+            return "us"
+        # Australia habla inglés, pero la cesta no es la británica.
+        if cc == "AU":
+            return "au"
+        return "en"
     # Cooficiales de España: el catálogo español es el que les sirve.
     if lang in ("es", "eu", "ca", "gl"):
         return "es"

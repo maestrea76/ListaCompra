@@ -69,6 +69,7 @@ across several shops. Tu Compra is built around the way people really shop:
   Home Assistant language and country:
   - 🇪🇸 **Spain** — Eroski, Mercadona, Lidl, Día, Carrefour, Alcampo, BM…
   - 🇬🇧 **United Kingdom** — Tesco, Sainsbury's, Asda, Morrisons, Waitrose, Boots…
+  - 🇦🇺 **Australia** — Woolworths, Coles, Aldi, IGA, Bunnings, Chemist Warehouse…
   - 🇺🇸 **United States** — Walmart, Costco, Target, Kroger, Safeway, Trader Joe's…
   - 🇫🇷 **France** — Carrefour, Leclerc, Auchan, Intermarché, Monoprix…
   - 🇩🇪 **Germany** — Aldi, Lidl, Rewe, Edeka, Kaufland, dm…
@@ -78,9 +79,9 @@ across several shops. Tu Compra is built around the way people really shop:
   Amazon (online, with a product link on each item) and IKEA are in every catalog.
   
   Each locale ships genuinely local products (Marmite and Hobnobs for the UK,
-  ranch and tater tots for the US, Comté and rillettes for France, Quark and
-  Brezel for Germany, farofa and guaraná for Brazil), plus translated section
-  names. A **flag** next to the theme switch shows the detected locale.
+  Vegemite and Weet-Bix for Australia, ranch and tater tots for the US, Comté
+  and rillettes for France, Quark and Brezel for Germany, farofa and guaraná
+  for Brazil), plus translated section names. A **flag** next to the theme switch shows the detected locale.
 - 🏪 **Visual store editor.** Add, edit, reorder, hide or delete stores from the
   UI. Upload your own photo for a store, or use the built-in colour badges.
 - 🔍 **Fuzzy search.** Accent-insensitive and typo-tolerant: "platano" finds
@@ -510,7 +511,7 @@ del resto de España (jamón ibérico, fabes, turrón de Jijona…).
 ## Características principales
 
 - 🌍 **Multi-cultura**: tiendas y productos según el idioma/país de HA
-  (Eroski/Mercadona, Tesco, Walmart, Carrefour, Aldi, Pão de Açúcar…), con
+  (Eroski/Mercadona, Tesco, Woolworths, Walmart, Carrefour, Aldi, Pão de Açúcar…), con
   secciones traducidas y una **bandera** junto al selector de tema.
 - 🏪 **Editor visual de tiendas**: crear, editar, ocultar, borrar y foto propia.
 - 🔍 **Búsqueda difusa**: sin acentos y tolerante a erratas. Si no existe,

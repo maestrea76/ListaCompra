@@ -156,6 +156,35 @@ const TR: Store[] = [
   ikea('tr-ikea'),
 ];
 
+// 🇦🇺 Australia. Badges de color, sin logos de marca.
+const AU: Store[] = [
+  s('au-woolworths', 'Woolworths',     'supermercado', '🛒', '#178841', '#FFFFFF', 'W'),
+  s('au-coles',      'Coles',          'supermercado', '🛒', '#E01A22', '#FFFFFF', 'C'),
+  s('au-aldi',       'Aldi',           'supermercado', '🛒', '#001E60', '#FF7300', 'AL'),
+  s('au-iga',        'IGA',            'supermercado', '🛒', '#E2231A', '#FFFFFF', 'IGA'),
+  s('au-costco',     'Costco',         'supermercado', '🛒', '#E31837', '#005DAA', 'CO'),
+  s('au-foodworks',  'FoodWorks',      'supermercado', '🛒', '#00843D', '#F47920', 'FW'),
+  amazon('au-amazon'),
+  s('au-butcher',    'Butcher',        'carniceria',   '🥩', '#8B1E1E', '#FFFFFF'),
+  s('au-fish',       'Fishmonger',     'pescaderia',   '🐟', '#0E6BA8', '#FFFFFF'),
+  s('au-bakers',     'Bakers Delight', 'panaderia',    '🥖', '#E31837', '#FFD100', 'BD'),
+  s('au-chemist',    'Chemist Warehouse', 'farmacia',  '💊', '#E10600', '#FFE600', 'CW'),
+  s('au-priceline',  'Priceline',      'perfumeria',   '💄', '#D00000', '#FFFFFF', 'P'),
+  s('au-mecca',      'Mecca',          'perfumeria',   '💄', '#111111', '#FFFFFF', 'M'),
+  s('au-bunnings',   'Bunnings',       'ferreteria',   '🔧', '#0D5C3D', '#FFFFFF', 'B'),
+  s('au-cottonon',   'Cotton On',      'ropa',         '👕', '#111111', '#FFFFFF', 'CT'),
+  s('au-bestless',   'Best & Less',    'ropa',         '👕', '#E31837', '#FFFFFF', 'B&L'),
+  s('au-kmart',      'Kmart',          'centro-comercial', '🏬', '#E31837', '#FFFFFF', 'K'),
+  s('au-target',     'Target',         'centro-comercial', '🎯', '#CC0000', '#FFFFFF', 'T'),
+  ikea('au-ikea'),
+  s('au-harvey',     'Harvey Norman',  'hogar',        '🛋️', '#E10600', '#FFFFFF', 'HN'),
+  s('au-deli',       'Deli',           'delicatessen', '🧀', '#8B4513', '#FFFFFF'),
+  s('au-dan',        "Dan Murphy's",   'delicatessen', '🍷', '#111111', '#F5C518', 'DM'),
+  s('au-health',     'Health food',    'herboristeria','🌿', '#2F855A', '#FFFFFF'),
+  s('au-newsagent',  'Newsagent',      'locutorio',    '📰', '#1D4E89', '#FFFFFF'),
+  s('au-7eleven',    '7-Eleven',       'otros',        '🏪', '#008061', '#FF7300', '7'),
+];
+
 export const LOCALIZED_STORES: Record<Locale, Store[]> = {
   es: STORES_SEED,
   en: UK,
@@ -164,4 +193,5 @@ export const LOCALIZED_STORES: Record<Locale, Store[]> = {
   de: DE,
   br: BR,
   tr: TR,
+  au: AU,
 };

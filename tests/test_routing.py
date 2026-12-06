@@ -50,6 +50,15 @@ def test_ingles_britanico_vs_americano():
     assert routing.resolve_locale("en", None) == "en"
 
 
+def test_ingles_australia():
+    # en+AU no es el catálogo británico: la cesta (capsicum, mince, Vegemite)
+    # y las tiendas (Woolworths, Coles) son otras.
+    assert routing.resolve_locale("en", "AU") == "au"
+    assert routing.resolve_locale("en-AU", "AU") == "au"
+    # Sin país sigue siendo Reino Unido.
+    assert routing.resolve_locale("en", None) == "en"
+
+
 def test_resto_de_idiomas():
     assert routing.resolve_locale("fr", "FR") == "fr"
     assert routing.resolve_locale("de", "DE") == "de"
@@ -304,6 +313,7 @@ def test_el_pan_generico_existe_en_todos_los_idiomas():
     snap = {"lists": {}, "customProducts": [], "customStores": [], "defaultStores": {}}
     for lang, cc, termino, esperado in [
         ("es", "ES", "pan", "Pan"), ("en", "GB", "bread", "Bread"),
+        ("en", "AU", "bread", "Bread"),
         ("fr", "FR", "pain", "Pain"), ("de", "DE", "brot", "Brot"),
         ("pt", "BR", "pão", "Pão"),
         ("tr", "TR", "ekmek", "Ekmek"),
@@ -327,7 +337,9 @@ def test_el_ejemplo_del_readme_existe_en_todos_los_idiomas():
         return
     cat = json.loads(path.read_text(encoding="utf-8"))
     snap = {"lists": {}, "customProducts": [], "customStores": [], "defaultStores": {}}
-    for lang, cc, termino in [("en", "GB", "milk"), ("en", "US", "milk"), ("es", "ES", "leche")]:
+    for lang, cc, termino in [
+        ("en", "GB", "milk"), ("en", "US", "milk"), ("en", "AU", "milk"), ("es", "ES", "leche"),
+    ]:
         res = routing.resolve(termino, snap, routing.catalog_for(cat, lang, cc))
         assert res["product"] is not None, f"{termino!r} no existe en el catálogo {lang}-{cc}"
 
@@ -338,7 +350,7 @@ def test_catalogo_exportado_tiene_todos_los_idiomas():
         return  # no se ha corrido `npm run export:catalog`; en CI sí
     cat = json.loads(path.read_text(encoding="utf-8"))
     assert "locales" in cat, "catalog.json sigue en formato plano (solo español)"
-    for loc in ("es", "en", "us", "fr", "de", "br", "tr"):
+    for loc in ("es", "en", "us", "fr", "de", "br", "tr", "au"):
         assert loc in cat["locales"], f"falta el catálogo de {loc}"
         assert cat["locales"][loc]["products"], f"{loc} sin productos"
         assert cat["locales"][loc]["stores"], f"{loc} sin tiendas"

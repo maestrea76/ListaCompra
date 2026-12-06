@@ -1664,7 +1664,7 @@ const TR: Dict = {
   'store.onlineNote': 'Her ürün için bir ürün bağlantısı kaydetmenizi sağlar.',
 };
 
-const UI: Record<Locale, Dict> = { es: ES, en: EN, us: US, fr: FR, de: DE, br: BR, tr: TR };
+const UI: Record<Locale, Dict> = { es: ES, en: EN, us: US, fr: FR, de: DE, br: BR, tr: TR, au: EN };
 
 /** Traduce una clave al locale dado. `{var}` se sustituye por `vars.var`. */
 export function translate(

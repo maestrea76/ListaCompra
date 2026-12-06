@@ -69,7 +69,6 @@ across several shops. Tu Compra is built around the way people really shop:
   Home Assistant language and country:
   - 🇪🇸 **Spain** — Eroski, Mercadona, Lidl, Día, Carrefour, Alcampo, BM…
   - 🇬🇧 **United Kingdom** — Tesco, Sainsbury's, Asda, Morrisons, Waitrose, Boots…
-  - 🇦🇺 **Australia** — Woolworths, Coles, Aldi, IGA, Bunnings, Chemist Warehouse…
   - 🇺🇸 **United States** — Walmart, Costco, Target, Kroger, Safeway, Trader Joe's…
   - 🇫🇷 **France** — Carrefour, Leclerc, Auchan, Intermarché, Monoprix…
   - 🇩🇪 **Germany** — Aldi, Lidl, Rewe, Edeka, Kaufland, dm…
@@ -79,9 +78,9 @@ across several shops. Tu Compra is built around the way people really shop:
   Amazon (online, with a product link on each item) and IKEA are in every catalog.
   
   Each locale ships genuinely local products (Marmite and Hobnobs for the UK,
-  Vegemite and Weet-Bix for Australia, ranch and tater tots for the US, Comté
-  and rillettes for France, Quark and Brezel for Germany, farofa and guaraná
-  for Brazil), plus translated section names. A **flag** next to the theme switch shows the detected locale.
+  ranch and tater tots for the US, Comté and rillettes for France, Quark and
+  Brezel for Germany, farofa and guaraná for Brazil), plus translated section
+  names. A **flag** next to the theme switch shows the detected locale.
 - 🏪 **Visual store editor.** Add, edit, reorder, hide or delete stores from the
   UI. Upload your own photo for a store, or use the built-in colour badges.
 - 🔍 **Fuzzy search.** Accent-insensitive and typo-tolerant: "platano" finds
@@ -443,6 +442,29 @@ products each, covering the full weekly shop across every supermarket section.
 They keep growing — and in any case the fuzzy search plus "press Enter to
 create" means nothing is ever blocked by a missing product.
 
+## 0.3.63
+
+- **Australia.** English with country AU loads its own catalog, not the British
+  one: Woolworths, Coles, Aldi, IGA, Bunnings, Chemist Warehouse and the usual
+  specialist shops, with a basket as broad as the Spanish one (capsicum, mince,
+  prawns, nappies, Vegemite, Weet-Bix). An install that was already on the UK
+  catalog switches on the next start. Lists and products you created stay.
+- **Other.** The catch-all section stays last in every language. Its id ends in
+  `-otros`; the label can be Other, Autres, and so on. An item the voice does
+  not recognise is created in that section and goes to the **📥 To sort** tray.
+- **Store routing.** The default store has to be of the product's type and
+  enabled. A product that belongs to one store is not sent to another shop when
+  that store is missing or switched off: it stays unassigned, in the tray.
+- **Voice.** A match that is only spare letters in order is ignored. A real
+  match is still used. When several names tie, Assist still hears the shortest
+  one plus the alternatives, because it cannot ask a follow-up question.
+- **Barcode scanner.** The native detector is used when it reports the formats
+  we scan. If it does not, or its constructor fails, scanning continues with
+  the bundled WASM reader.
+- **Open Food Facts.** The filled-in name follows the catalog locale
+  (`product_name_en`, `_es`, and the rest) and otherwise the generic
+  `product_name`. A cached name from before this version is looked up again.
+
 ---
 
 ## Roadmap
@@ -511,7 +533,7 @@ del resto de España (jamón ibérico, fabes, turrón de Jijona…).
 ## Características principales
 
 - 🌍 **Multi-cultura**: tiendas y productos según el idioma/país de HA
-  (Eroski/Mercadona, Tesco, Woolworths, Walmart, Carrefour, Aldi, Pão de Açúcar…), con
+  (Eroski/Mercadona, Tesco, Walmart, Carrefour, Aldi, Pão de Açúcar…), con
   secciones traducidas y una **bandera** junto al selector de tema.
 - 🏪 **Editor visual de tiendas**: crear, editar, ocultar, borrar y foto propia.
 - 🔍 **Búsqueda difusa**: sin acentos y tolerante a erratas. Si no existe,
@@ -538,6 +560,30 @@ del resto de España (jamón ibérico, fabes, turrón de Jijona…).
 - 🔒 **Todo local**: los datos viven en `.storage` de tu HA y entran en tus
   backups. Funciona offline y sincroniza al recuperar HA.
 - 🌙 **Tema claro/oscuro**, mobile-first.
+
+## 0.3.63
+
+- **Australia.** Inglés con país AU carga su propio catálogo, no el británico:
+  Woolworths, Coles, Aldi, IGA, Bunnings, Chemist Warehouse y los especialistas
+  de siempre, con una cesta tan amplia como la española (capsicum, mince,
+  prawns, nappies, Vegemite, Weet-Bix). Una instalación que ya estaba en el
+  catálogo del Reino Unido cambia en el siguiente arranque. Las listas y los
+  productos creados por el usuario se quedan.
+- **Otros.** La sección comodín queda la última en cualquier idioma. El id
+  termina en `-otros`; el nombre visible puede ser Other, Autres, etc. Lo que
+  la voz no reconoce se crea en esa sección y va a la bandeja **📥 Por clasificar**.
+- **Enrutado.** La tienda por defecto tiene que ser del tipo del producto y
+  estar activa. Un producto exclusivo de una tienda no salta a otra si esa
+  tienda no está o está apagada: se queda sin asignar, en la bandeja.
+- **Voz.** Un acierto que solo son letras sueltas en orden se ignora. Un acierto
+  de verdad se sigue usando. Si varios nombres empatan, Assist oye el más corto
+  y las alternativas, porque no puede repreguntar.
+- **Escáner.** El detector nativo se usa cuando declara los formatos que
+  leemos. Si no los trae, o el constructor falla, el escaneo sigue con el
+  lector WASM que ya va empaquetado.
+- **Open Food Facts.** El nombre rellenado sigue el locale del catálogo
+  (`product_name_en`, `_es`, y el resto) y, si no hay, el `product_name`
+  genérico. Un nombre cacheado de antes de esta versión se vuelve a pedir.
 
 ## Instalación (HACS)
 

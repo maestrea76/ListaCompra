@@ -7,6 +7,7 @@ import { FR } from './fr';
 import { DE } from './de';
 import { BR } from './br';
 import { TR } from './tr';
+import { AU } from './au';
 
 // Catálogos de productos por cultura, un archivo por país (igual que el seed
 // español está troceado por áreas). Referencian las categorías universales
@@ -19,4 +20,5 @@ export const LOCALIZED_PRODUCTS: Record<Locale, Product[]> = {
   de: DE,
   br: BR,
   tr: TR,
+  au: AU,
 };

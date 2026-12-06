@@ -5,9 +5,9 @@
 //  - qué catálogo de tiendas/productos cargar (seed localizado), y
 //  - qué bandera mostrar junto al selector de tema.
 
-export type Locale = 'es' | 'en' | 'us' | 'fr' | 'de' | 'br' | 'tr';
+export type Locale = 'es' | 'en' | 'us' | 'fr' | 'de' | 'br' | 'tr' | 'au';
 
-export const LOCALES: Locale[] = ['es', 'en', 'us', 'fr', 'de', 'br', 'tr'];
+export const LOCALES: Locale[] = ['es', 'en', 'us', 'fr', 'de', 'br', 'tr', 'au'];
 
 /** Catálogo por defecto cuando el idioma no es ninguno de los soportados.
  *  Inglés y no español: el proyecto nace en Euskadi, pero se publica en HACS
@@ -22,7 +22,12 @@ export function resolveLocale(language?: string, country?: string): Locale {
   if (lang === 'fr') return 'fr';
   if (lang === 'pt') return 'br';
   if (lang === 'tr') return 'tr';
-  if (lang === 'en') return cc === 'US' ? 'us' : 'en';
+  if (lang === 'en') {
+    if (cc === 'US') return 'us';
+    // Misma lengua que UK, cesta distinta: capsicum, mince, Vegemite.
+    if (cc === 'AU') return 'au';
+    return 'en';
+  }
   // Lenguas cooficiales de España: el catálogo español es el que les sirve.
   // Sin esto caerían al DEFAULT_LOCALE inglés, que para un HA en euskera sería
   // absurdo (este proyecto nace precisamente en Euskadi).
@@ -64,20 +69,20 @@ export function localeFlag(language?: string, country?: string): string {
 
 export const LOCALE_LABEL: Record<Locale, string> = {
   es: 'España', en: 'UK', us: 'USA', fr: 'France', de: 'Deutschland', br: 'Brasil',
-  tr: 'Türkiye',
+  tr: 'Türkiye', au: 'Australia',
 };
 
 // Bandera del catálogo cargado (locale efectivo). Fiable aunque HA no reporte
 // país: siempre coincide con las tiendas/productos que se están mostrando.
 export const LOCALE_FLAG: Record<Locale, string> = {
-  es: '🇪🇸', en: '🇬🇧', us: '🇺🇸', fr: '🇫🇷', de: '🇩🇪', br: '🇧🇷', tr: '🇹🇷',
+  es: '🇪🇸', en: '🇬🇧', us: '🇺🇸', fr: '🇫🇷', de: '🇩🇪', br: '🇧🇷', tr: '🇹🇷', au: '🇦🇺',
 };
 
 /** Etiqueta BCP 47 para ordenar nombres (Intl.Collator). */
 export function localeLanguageTag(locale?: Locale): string {
   const tags: Record<Locale, string> = {
     es: 'es-ES', en: 'en-GB', us: 'en-US', fr: 'fr-FR', de: 'de-DE',
-    br: 'pt-BR', tr: 'tr-TR',
+    br: 'pt-BR', tr: 'tr-TR', au: 'en-AU',
   };
   return tags[locale ?? DEFAULT_LOCALE];
 }

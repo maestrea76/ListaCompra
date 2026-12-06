@@ -13,6 +13,13 @@ export const TYPE_NAMES: Partial<Record<Locale, Record<string, string>>> = {
     ropa: 'Clothing', herboristeria: 'Health shop', locutorio: 'Newsagent',
     hogar: 'Home / Furniture', otros: 'Other',
   },
+  au: {
+    supermercado: 'Supermarket', panaderia: 'Bakery', carniceria: 'Butcher',
+    pescaderia: 'Seafood', farmacia: 'Chemist', 'centro-comercial': 'Department store',
+    ferreteria: 'Hardware', delicatessen: 'Deli', perfumeria: 'Beauty',
+    ropa: 'Clothing', herboristeria: 'Health food', locutorio: 'Newsagent',
+    hogar: 'Home / Furniture', otros: 'Other',
+  },
   us: {
     supermercado: 'Grocery store', panaderia: 'Bakery', carniceria: 'Butcher',
     pescaderia: 'Seafood', farmacia: 'Pharmacy', 'centro-comercial': 'Mall',
@@ -88,6 +95,11 @@ const EN_REST: Record<string, string> = {
 
 export const CATEGORY_NAMES: Partial<Record<Locale, Record<string, string>>> = {
   en: { ...EN_SUP, ...EN_REST },
+  au: {
+    ...EN_SUP, ...EN_REST,
+    'sup-pescaderia': 'Seafood',
+    'sup-snacks': 'Snacks & lollies',
+  },
   us: {
     ...EN_SUP, ...EN_REST,
     'sup-fruteria': 'Produce', 'sup-snacks': 'Snacks & Candy', 'sup-higiene': 'Personal care',

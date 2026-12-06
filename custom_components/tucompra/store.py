@@ -32,6 +32,7 @@ from .routing import (
     resolve,
     reuse_name,
     tied_alternatives,
+    voice_scored,
 )
 
 UNITS = {"unidad", "kg", "g", "l", "ml", "paquete", "docena", "caja"}
@@ -296,7 +297,7 @@ class TuCompraStore:
         snap = share.get("snapshot") or self._empty_snap()
         catalog = self._flat_catalog()
         products = list(catalog.get("products", [])) + list(snap.get("customProducts", []))
-        scored = match_scored(name, products)
+        scored = voice_scored(match_scored(name, products))
         winner = scored[0][1] if scored else None
         names = tied_alternatives(scored) if scored else []
         rows = []
@@ -395,7 +396,7 @@ class TuCompraStore:
                 {
                     "id": product_id,
                     "name": _titlecase_es(name),
-                    "categoryId": "otros-otros",
+                    "categoryId": "otr-otros",
                     "icon": {"kind": "emoji", "value": "🏷️"},
                     "defaultUnit": unit or "unidad",
                 }
@@ -554,7 +555,7 @@ class TuCompraStore:
         rows = self._item_rows(
             snap, catalog, gate["store_id"] if gate else None, done=done
         )
-        scored = match_scored(name, rows)
+        scored = voice_scored(match_scored(name, rows))
         if not scored:
             kind = "comprado" if done else "pendiente"
             return {"ok": False, "error": f"No hay {kind} que case con {name!r}."}

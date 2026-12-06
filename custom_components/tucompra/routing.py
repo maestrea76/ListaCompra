@@ -27,6 +27,29 @@ def load_catalog(path: Path) -> dict[str, Any]:
         return {"categories": [], "locales": {}}
 
 
+# Campo de nombre de Open Food Facts para cada locale de catálogo.
+# El nombre genérico (`product_name`) es el respaldo, no el español.
+_OFF_NAME_FIELD = {
+    "es": "product_name_es",
+    "en": "product_name_en",
+    "us": "product_name_en",
+    "fr": "product_name_fr",
+    "de": "product_name_de",
+    "br": "product_name_pt",
+    "tr": "product_name_tr",
+}
+
+
+def off_product_name(product: dict, locale: str) -> str:
+    """Nombre de Open Food Facts en el locale del catálogo, o el genérico."""
+    field = _OFF_NAME_FIELD.get(locale)
+    if field:
+        localized = (product.get(field) or "").strip()
+        if localized:
+            return localized
+    return (product.get("product_name") or "").strip()
+
+
 def resolve_locale(language: str | None, country: str | None) -> str:
     """Idioma/país de HA → locale de catálogo.
 
@@ -139,6 +162,19 @@ def _score(name_n: str, q: str) -> MatchScore:
     if _is_subsequence(q.replace(" ", ""), name_n):
         return MatchScore(0, 0)
     return MatchScore(-1, 0)
+
+
+# Por debajo de esto la voz no acepta el candidato. La banda 0 es solo
+# subsecuencia: con un catálogo grande, letras sueltas en orden casan un
+# producto que no tiene nada que ver con lo dicho.
+MIN_VOICE_BAND = 1
+
+
+def voice_scored(
+    scored: list[tuple[MatchScore, dict]],
+) -> list[tuple[MatchScore, dict]]:
+    """Quita los aciertos que la voz no debe dar por buenos."""
+    return [row for row in scored if row[0].band >= MIN_VOICE_BAND]
 
 
 def match_product(name: str, products: list[dict]) -> dict | None:
@@ -261,7 +297,8 @@ def resolve(
     """
     snapshot = snapshot or {}
     products = list(catalog.get("products", [])) + list(snapshot.get("customProducts", []))
-    puntuados = match_scored(name, products)
+    # La subsecuencia no elige producto: se conserva lo dicho y acaba en inbox.
+    puntuados = voice_scored(match_scored(name, products))
     product = puntuados[0][1] if puntuados else None
     # Solo los que EMPATAN con el ganador: esos sí son duda real. El servicio los
     # devuelve para que Assist los diga y el usuario elija sin ir a la app.
@@ -288,14 +325,25 @@ def resolve(
     store_id: str | None = None
 
     # Producto exclusivo de una tienda (marca propia): manda sobre el tipo.
+    # Si esa tienda no está o está apagada, no se reenvía a otra: va a inbox.
     exclusive = product.get("storeId") if product else None
-    if exclusive and exclusive in stores and stores[exclusive].get("enabled", True) is not False:
-        return {"product": product, "type_id": type_id, "store_id": exclusive,
+    if exclusive:
+        exclusiva = stores.get(exclusive)
+        if exclusiva and exclusiva.get("enabled", True) is not False:
+            store_id = exclusive
+        return {"product": product, "type_id": type_id, "store_id": store_id,
                 "alternatives": alternativas, "store_alternatives": []}
 
     if type_id:
         explicit = default_stores.get(type_id)
-        if explicit and explicit in stores and stores[explicit].get("enabled", True) is not False:
+        elegida = stores.get(explicit) if explicit else None
+        # La tienda por defecto tiene que ser de ESTE tipo. Un id guardado de
+        # otro tipo (o una tienda apagada) no se usa.
+        if (
+            elegida
+            and elegida.get("enabled", True) is not False
+            and elegida.get("typeId") == type_id
+        ):
             store_id = explicit
         else:
             of_type = [

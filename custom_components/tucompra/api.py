@@ -28,6 +28,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN, LOOKUP_ENABLED
+from .routing import off_product_name, resolve_locale
 from .store import TuCompraStore
 
 _LOGGER = logging.getLogger(__name__)
@@ -37,7 +38,9 @@ _LOGGER = logging.getLogger(__name__)
 # la app es local por defecto y esta es la única petición saliente que existe.
 OFF_URL = "https://world.openfoodfacts.org/api/v2/product/{barcode}.json"
 OFF_FIELDS = (
-    "product_name,product_name_es,brands,quantity,categories_tags,"
+    "product_name,product_name_es,product_name_en,product_name_fr,"
+    "product_name_de,product_name_pt,product_name_tr,"
+    "brands,quantity,categories_tags,"
     # display ≈400 px (se puede ampliar en pantalla sin verse borrosa);
     # small ≈200 px como respaldo si no existe la anterior.
     "image_front_display_url,image_front_small_url"
@@ -117,12 +120,20 @@ class LookupView(HomeAssistantView):
             return self.json_message("Código de barras no válido.", status_code=400)
 
         store = _store(hass)
+        cfg = hass.config
+        locale = resolve_locale(
+            getattr(cfg, "language", None), getattr(cfg, "country", None)
+        )
         cached = store.get_cached_lookup(barcode)
         # Las entradas guardadas antes de incrustar la foto contienen la URL
         # remota en 'image'. Se descartan para volver a consultarla y cachear el
         # data URL: si no, un producto escaneado entonces arrastraría la imagen
-        # rota para siempre.
-        if cached is not None and str(cached.get("image", "")).startswith("http"):
+        # rota para siempre. Las que no guardan locale son de cuando el nombre
+        # prefería siempre el español: se vuelven a pedir.
+        if cached is not None and (
+            str(cached.get("image", "")).startswith("http")
+            or cached.get("locale") != locale
+        ):
             cached = None
         if cached is not None:
             return self.json({"enabled": True, "cached": True, **cached})
@@ -142,15 +153,12 @@ class LookupView(HomeAssistantView):
 
         product = (data or {}).get("product") or {}
         if (data or {}).get("status") != 1 or not product:
-            result = {"found": False}
+            result = {"found": False, "locale": locale}
         else:
-            name = (
-                product.get("product_name_es")
-                or product.get("product_name")
-                or ""
-            ).strip()
+            name = off_product_name(product, locale)
             result = {
                 "found": bool(name),
+                "locale": locale,
                 "name": name,
                 "brand": (product.get("brands") or "").split(",")[0].strip(),
                 "quantity": (product.get("quantity") or "").strip(),

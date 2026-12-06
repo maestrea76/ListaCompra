@@ -157,7 +157,12 @@ class AppStore {
    *  existe una tienda de ese tipo, devuelve esa (default implícito). */
   getDefaultStore(typeId: string): string | undefined {
     const explicit = this.state.defaultStores?.[typeId];
-    if (explicit && this.state.stores.some((s) => s.id === explicit)) return explicit;
+    const chosen = explicit
+      ? this.state.stores.find((s) => s.id === explicit)
+      : undefined;
+    // Tiene que existir, estar activa y ser de este tipo. Si no, cae al
+    // único local de ese tipo (el mismo criterio que routing.resolve).
+    if (chosen && chosen.enabled !== false && chosen.typeId === typeId) return chosen.id;
     const ofType = this.state.stores.filter(
       (s) => s.typeId === typeId && s.enabled !== false,
     );

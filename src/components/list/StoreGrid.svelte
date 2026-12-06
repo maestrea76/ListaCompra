@@ -14,8 +14,8 @@
     app.state.stores
       .filter((s) => s.enabled !== false)
       .sort((a, b) => {
-        const aOtros = /^otros$/i.test(a.name.trim());
-        const bOtros = /^otros$/i.test(b.name.trim());
+        const aOtros = a.id === 'otros' || /^otros$/i.test(a.name.trim());
+        const bOtros = b.id === 'otros' || /^otros$/i.test(b.name.trim());
         if (aOtros !== bOtros) return aOtros ? 1 : -1;
         const aCount = (app.state.lists[a.id]?.items ?? []).length;
         const bCount = (app.state.lists[b.id]?.items ?? []).length;
